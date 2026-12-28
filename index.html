@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ascender dice game</title>
+  <meta name="description" content="Roll two dice, make a two-digit number, and fill 16 slots with the longest climb you can.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23A3195B'/%3E%3Cpath d='M7 25 16 16M16 16 25 7' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='7' cy='25' r='4' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='25' cy='7' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Ascender</h1>
+    <div class="header-actions">
+      <button type="button" id="help-button" class="quiet">How to play</button>
+      <button type="button" id="new-button" class="quiet">New game</button>
+    </div>
+  </header>
+
+  <!-- p5.js draws the dice, slot plates and rope on one canvas behind the
+       stage. All words, numbers and controls are ordinary HTML on top of it,
+       so zoom, screen readers and keyboards work without extra effort. -->
+  <main id="stage">
+    <div id="canvas-holder" aria-hidden="true"></div>
+
+    <section id="panel" aria-label="Dice and score">
+      <dl id="score">
+        <div><dt>Longest climb</dt><dd id="score-climb">0</dd></div>
+        <div><dt>Slots filled</dt><dd id="score-filled">0 of 16</dd></div>
+        <div><dt>Your best</dt><dd id="score-best">None yet</dd></div>
+      </dl>
+
+      <p id="status" role="status">Roll the dice to start.</p>
+
+      <div id="tray">
+        <div id="dice" role="img" aria-label="Dice, not rolled yet">
+          <span class="die"></span><span class="die"></span>
+        </div>
+        <div id="choices" role="group" aria-label="Choose your number">
+          <button type="button" class="choice" aria-pressed="false" disabled></button>
+          <button type="button" class="choice" aria-pressed="false" disabled></button>
+        </div>
+      </div>
+
+      <div id="actions">
+        <button type="button" id="roll-button" class="primary">Roll dice</button>
+        <button type="button" id="undo-button" class="quiet" aria-disabled="true">Undo</button>
+      </div>
+    </section>
+
+    <section id="board-area" aria-labelledby="board-title">
+      <h2 id="board-title" class="visually-hidden">Slots 1 to 16, numbered down each column</h2>
+      <div id="board" role="group" aria-labelledby="board-title" aria-describedby="key-hint"></div>
+      <p id="key-hint">Keyboard: arrow keys move between slots, Enter places your number, Escape goes back to change it.</p>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How to play</h2>
+    <ol>
+      <li>Roll the two dice.</li>
+      <li>Choose a two-digit number. A 2 and a 6 can be 26 or 62.</li>
+      <li>Put it in any empty slot. Once you roll again it stays there.</li>
+      <li>Keep going until all 16 slots are full.</li>
+    </ol>
+    <h3>Scoring</h3>
+    <p>Follow the rope from slot 1 to slot 16. Your score is the length of your longest climb: slots in a row where each number is greater than the one before.</p>
+    <p>For example, 12, 24, 31, 56 is a climb of 4. A smaller number breaks the climb, and so does an equal one.</p>
+    <h3>What the rope shows</h3>
+    <ul>
+      <li>Dots: one of the two slots is still empty.</li>
+      <li>Rope: the number goes up.</li>
+      <li>Cut rope with an X: the climb is broken there.</li>
+      <li>Thick rope and solid slots: your longest climb so far.</li>
+    </ul>
+    <h3>Keyboard</h3>
+    <p>Tab moves between controls. In the slots, use the arrow keys, Home and End. Enter or Space places your number. Escape goes back to the number choice.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <dialog id="restart-dialog" aria-labelledby="restart-title">
+    <h2 id="restart-title">Start a new game?</h2>
+    <p>This clears the numbers you have placed.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="primary" value="restart">Start new game</button>
+      <button class="quiet" value="cancel" autofocus>Keep playing</button>
+    </form>
+  </dialog>
+
+  <noscript><p>Ascender needs JavaScript turned on to run.</p></noscript>
+
+  <script src="lib/p5.min.js"></script>
+  <script src="game.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
