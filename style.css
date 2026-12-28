@@ -99,6 +99,20 @@ button.primary {
   color: var(--on-rope);
 }
 
+/* Looks like a text link, for the high score in the score row. */
+button.link {
+  min-height: 44px; /* easy to tap; the margin keeps the row compact */
+  margin: -11px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: inherit;
+  text-align: left;
+}
+
 button[aria-disabled="true"], button:disabled { cursor: default; }
 
 #actions button[aria-disabled="true"] {
@@ -176,7 +190,7 @@ button[aria-disabled="true"], button:disabled { cursor: default; }
 .choice[aria-pressed="true"]:focus-visible { outline-offset: 7px; }
 
 #roll-button { flex: 1 1 auto; min-height: 52px; font-size: 1.1875rem; }
-#undo-button { min-height: 52px; }
+#share-button, #undo-button { min-height: 52px; }
 
 /* ---------- Board ---------- */
 
@@ -289,6 +303,20 @@ dialog p { margin: 0 0 0.5rem; }
 dialog ol, dialog ul { margin: 0; padding-left: 1.4rem; }
 dialog li { margin-bottom: 0.25rem; }
 dialog form { margin-top: 1.25rem; }
+#high-details { margin: 0.75rem 0; }
+#high-details div { margin-bottom: 0.5rem; }
+#high-details dt { font-size: 0.875rem; color: var(--soft-ink); }
+#high-details dd { margin: 0; font-weight: 650; }
+#high-status { min-height: 1.4em; }
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  background: var(--plate);
+  color: var(--ink);
+  font: inherit;
+}
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 .visually-hidden {

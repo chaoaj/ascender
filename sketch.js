@@ -14,7 +14,9 @@ let numbers = [];     // the numbers that roll can make
 let chosen = null;    // which one the player picked
 let lastMove = null;  // what Undo puts back; cleared by the next roll
 let rolling = false;
-let bestScore = loadBest();
+let rolls = [];       // every roll placed so far, in order
+let finished = null;  // the result of this game once it ends (see results.js)
+let highScore = HighScore.load(); // the best result on this device, or null
 
 // ---------- Animation state (times are from millis) ----------
 
@@ -32,6 +34,7 @@ const stage = byId("stage");
 const boardEl = byId("board");
 const rollButton = byId("roll-button");
 const undoButton = byId("undo-button");
+const shareButton = byId("share-button");
 const choiceButtons = [...document.querySelectorAll(".choice")];
 const dieEls = [...document.querySelectorAll(".die")];
 const slotButtons = makeSlotButtons();
@@ -368,8 +371,9 @@ function placeIn(i) {
   if (!dice) return say("Roll the dice first.");
   if (chosen == null) return say(`Choose ${numbers[0]} or ${numbers[1]} first.`);
 
-  lastMove = { slot: i, dice, numbers, chosen, bestScore };
+  lastMove = { slot: i, dice, numbers, chosen, highScore };
   slots[i] = chosen;
+  rolls.push(dice);
   dice = null;
   numbers = [];
   chosen = null;
@@ -391,18 +395,21 @@ function placeIn(i) {
 }
 
 function finishGame(climb) {
-  const isBest = climb.length > bestScore;
-  if (isBest) saveBest(climb.length);
+  finished = { date: new Date().toISOString(), slots: [...slots], rolls: [...rolls] };
+  const isBest = climb.length > scoreOf(highScore);
+  if (isBest) setHighScore(finished);
   if (!reducedMotion.matches) finishStarted = millis();
   const praise = climb.length === Ascender.SLOT_COUNT ? "A perfect climb! " : "";
-  say(`${praise}Final score: ${climb.length}. Longest climb: ${describeClimb(climb)}.${isBest ? " That is your new best." : ""}`);
+  say(`${praise}Final score: ${climb.length}. Longest climb: ${describeClimb(climb)}.${isBest ? " That is your new high score." : ""}`);
 }
 
 undoButton.addEventListener("click", () => {
   if (!lastMove) return say("Nothing to undo. You can undo a placement until you roll again.");
   slots[lastMove.slot] = null;
+  rolls.pop();
+  finished = null;
   ({ dice, numbers, chosen } = lastMove);
-  if (lastMove.bestScore !== bestScore) saveBest(lastMove.bestScore);
+  if (lastMove.highScore !== highScore) setHighScore(lastMove.highScore);
   finishStarted = -Infinity;
   const slot = lastMove.slot;
   lastMove = null;
@@ -415,6 +422,8 @@ function startNewGame() {
   clearTimeout(rollTimer);
   rolling = false;
   slots = Ascender.emptySlots();
+  rolls = [];
+  finished = null;
   dice = null;
   numbers = [];
   chosen = null;
@@ -424,6 +433,11 @@ function startNewGame() {
   say("New game. Roll the dice to start.");
   updatePage();
   moveFocus(rollButton);
+}
+
+function setHighScore(result) {
+  highScore = result;
+  HighScore.save(result);
 }
 
 function isFinished() {
@@ -494,10 +508,15 @@ function updatePage() {
   rollButton.textContent = isFinished() ? "Play again" : "Roll dice";
   rollButton.setAttribute("aria-disabled", String(!waitingToRoll));
   undoButton.setAttribute("aria-disabled", String(!lastMove));
+  shareButton.hidden = !finished;
 
   byId("score-climb").textContent = climb.length;
   byId("score-filled").textContent = `${Ascender.filledCount(slots)} of ${Ascender.SLOT_COUNT}`;
-  byId("score-best").textContent = bestScore || "None yet";
+  byId("score-none").hidden = Boolean(highScore);
+  byId("high-button").hidden = !highScore;
+  if (highScore) {
+    byId("high-button").textContent = `${scoreOf(highScore)} on ${formatDate(highScore, { month: "short", day: "numeric" })}`;
+  }
   redraw();
 }
 
@@ -556,6 +575,43 @@ boardEl.addEventListener("keydown", (event) => {
   if (target >= 0 && target <= last) focusSlot(target);
 });
 
+// ---------- Sharing and high score ----------
+
+shareButton.addEventListener("click", () => share(finished, byId("status"), "Result"));
+
+byId("high-button").addEventListener("click", () => {
+  const rows = resultDetails(highScore).map(([label, value]) => {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = label;
+    dd.textContent = value;
+    row.append(dt, dd);
+    return row;
+  });
+  byId("high-details").replaceChildren(...rows);
+  byId("high-status").textContent = "";
+  byId("high-dialog").showModal();
+});
+
+byId("high-share-button").addEventListener("click", () => share(highScore, byId("high-status"), "High score"));
+
+// Copies a result, then says so in the given live region. If the browser
+// refuses, shows the text so the player can copy it by hand.
+async function share(result, statusEl, name) {
+  const text = resultText(result);
+  statusEl.textContent = ""; // so a second copy is announced again
+  if (await copyText(text)) {
+    statusEl.textContent = `${name} copied. Paste it into an email.`;
+    return;
+  }
+  const box = byId("copy-text");
+  box.value = text;
+  byId("copy-dialog").showModal();
+  box.focus();
+  box.select();
+}
+
 // ---------- Dialogs ----------
 
 byId("help-button").addEventListener("click", () => byId("help-dialog").showModal());
@@ -570,20 +626,3 @@ byId("new-button").addEventListener("click", () => {
 byId("restart-dialog").addEventListener("close", () => {
   if (byId("restart-dialog").returnValue === "restart") startNewGame();
 });
-
-// ---------- Best score, kept in this browser ----------
-
-function loadBest() {
-  try {
-    return Number(localStorage.getItem("ascender-best")) || 0;
-  } catch {
-    return 0; // storage is blocked; play on without it
-  }
-}
-
-function saveBest(score) {
-  bestScore = score;
-  try {
-    localStorage.setItem("ascender-best", String(score));
-  } catch { /* storage is blocked; the score lasts until the page closes */ }
-}

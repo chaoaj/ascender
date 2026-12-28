@@ -28,7 +28,10 @@
       <dl id="score">
         <div><dt>Longest climb</dt><dd id="score-climb">0</dd></div>
         <div><dt>Slots filled</dt><dd id="score-filled">0 of 16</dd></div>
-        <div><dt>Your best</dt><dd id="score-best">None yet</dd></div>
+        <div>
+          <dt>High score</dt>
+          <dd><span id="score-none">None yet</span><button type="button" id="high-button" class="link" aria-haspopup="dialog" hidden></button></dd>
+        </div>
       </dl>
 
       <p id="status" role="status">Roll the dice to start.</p>
@@ -45,6 +48,7 @@
 
       <div id="actions">
         <button type="button" id="roll-button" class="primary">Roll dice</button>
+        <button type="button" id="share-button" class="quiet" hidden>Share result</button>
         <button type="button" id="undo-button" class="quiet" aria-disabled="true">Undo</button>
       </div>
     </section>
@@ -67,6 +71,7 @@
     <h3>Scoring</h3>
     <p>Follow the rope from slot 1 to slot 16. Your score is the length of your longest climb: slots in a row where each number is greater than the one before.</p>
     <p>For example, 12, 24, 31, 56 is a climb of 4. A smaller number breaks the climb, and so does an equal one.</p>
+    <p>When the game ends, Share result copies your score, slots and dice so you can paste them into an email. Your high score is saved on this device. Select it to see the whole game.</p>
     <h3>What the rope shows</h3>
     <ul>
       <li>Dots: one of the two slots is still empty.</li>
@@ -76,6 +81,24 @@
     </ul>
     <h3>Keyboard</h3>
     <p>Tab moves between controls. In the slots, use the arrow keys, Home and End. Enter or Space places your number. Escape goes back to the number choice.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <dialog id="high-dialog" aria-labelledby="high-title">
+    <h2 id="high-title">High score</h2>
+    <p>The best game played on this device.</p>
+    <dl id="high-details"></dl>
+    <p id="high-status" role="status"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="button" id="high-share-button" class="primary">Share high score</button>
+      <button class="quiet">Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title">Copy your result</h2>
+    <p><label for="copy-text">Your browser blocked copying. The text is already selected, so copy it yourself and paste it into an email.</label></p>
+    <textarea id="copy-text" rows="11" readonly></textarea>
     <form method="dialog"><button class="primary">Close</button></form>
   </dialog>
 
@@ -92,6 +115,7 @@
 
   <script src="lib/p5.min.js"></script>
   <script src="game.js"></script>
+  <script src="results.js"></script>
   <script src="sketch.js"></script>
 </body>
 </html>
