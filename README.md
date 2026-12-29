@@ -1,5 +1,7 @@
 # ascender
 
+[Production url](https://chaoaj.github.io/ascender)
+
 Ascender is a solo dice game made with p5.js 2.4.
 
 Roll two dice, make a two-digit number (2 and 6 can be 26 or 62) and put it in any of 16 slots. When every slot is full, you score the length of your longest climb: slots in a row, in slot order, where each number is greater than the one before.
